@@ -3,7 +3,7 @@ Contributors: yithemes
 Tags: yith, infinite scrolling, ajax pagination, infinite scroll, load more
 Requires at least: 7.0
 Tested up to: 7.2
-Stable tag: 2.15.0
+Stable tag: 2.15.1
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -47,6 +47,11 @@ Features of the Premium version of the plugin:
 1. The plugin admin page.
 
 == Changelog ==
+
+= 2.15.1 = Released on 22 December 2026
+
+* Update: YITH plugin framework
+* Fix: XSS vulnerability
 
 = 2.15.0 = Released on 03 December 2026
 

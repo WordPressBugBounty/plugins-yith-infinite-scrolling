@@ -32,17 +32,45 @@
         var first_elem  = $( opts.contentSelector ).find( opts.itemSelector ).first(),
             columns = first_elem.nextUntil( '.first', opts.itemSelector ).length + 1;
 
+        var get_safe_url = function( raw ) {
+            var url;
+
+            if ( typeof raw !== 'string' || ! raw ) {
+                return null;
+            }
+
+            try {
+                url = new URL( raw, window.location.href );
+            } catch ( e ) {
+                return null;
+            }
+
+            if ( ( url.protocol !== 'http:' && url.protocol !== 'https:' ) || url.host !== window.location.host ) {
+                return null;
+            }
+
+            return url;
+        };
+
         var main_ajax = function () {
+
+            var safe_url = get_safe_url( desturl );
+
+            if ( ! safe_url ) {
+                finished = true;
+                loading = false;
+                $( '.yith-infs-loader' ).remove();
+                $( document ).trigger( 'yith-infs-scroll-finished' );
+                return;
+            }
 
             var last_elem   = $( opts.contentSelector ).find( opts.itemSelector ).last();
             // set loader and loading
             if( opts.loader )
                     $( opts.navSelector ).after( '<div class="yith-infs-loader">' + opts.loader + '</div>' );
             loading = true;
-            // decode url to prevent error
-            let url = new URL( decodeURIComponent(desturl) );
-            url.searchParams.delete('_');
-            desturl = url.toString().replace(/^(?:\/\/|[^\/]+)*\//, "/");
+            safe_url.searchParams.delete('_');
+            desturl = window.location.origin + safe_url.pathname + safe_url.search;
 
             // ajax call
             $.ajax({
@@ -52,7 +80,7 @@
                 cache       : false,
                 success     : function (data) {
 
-                    var obj  = $( data),
+                    var obj  = $( $.parseHTML( data, document.implementation.createHTMLDocument( '' ), false ) ),
                         elem = obj.find( opts.itemSelector ),
                         next = obj.find( opts.nextSelector ),
                         current_url = desturl;
